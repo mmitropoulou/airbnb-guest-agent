@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project secrets
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+# n8n credential exports
+*credentials*.json

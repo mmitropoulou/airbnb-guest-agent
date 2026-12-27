@@ -1,0 +1,19 @@
+name: guest-messaging-agent
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:3.7.6
+    restart: unless-stopped
+    ports:
+      # Bound to localhost only, so n8n is not reachable from the network.
+      - "127.0.0.1:5678:5678"
+    environment:
+      GENERIC_TIMEZONE: Europe/Athens # used by n8n schedules and dates
+      TZ: Europe/Athens # system clock inside the container
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Set N8N_ENCRYPTION_KEY in .env (see .env.example)}
+    volumes:
+      # Workflows, credentials and execution history.
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:
