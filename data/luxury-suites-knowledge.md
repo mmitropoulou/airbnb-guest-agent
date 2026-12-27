@@ -1,7 +1,7 @@
 # Luxury Suites: guest knowledge base
 
 Source: the host's public website and Airbnb listing, read Dec 2026. Anonymized: property name, address, suite names, registration number and contact details removed.
-Each section has an ID. The agent must cite the ID(s) it used, e.g. [TERMS-CHECKIN].
+Each section has an ID, e.g. [TERMS-CHECKIN].
 Anything not covered here: say so and hand off to the host. Never invent prices, availability or exceptions.
 
 ## [PROPERTY] The property
