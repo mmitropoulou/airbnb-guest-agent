@@ -14,6 +14,8 @@ services:
     volumes:
       # Workflows, credentials and execution history.
       - n8n_data:/home/node/.n8n
+      # Guest knowledge base, read-only. n8n reads it on every message.
+      - ./data:/home/node/.n8n-files/data:ro
 
 volumes:
   n8n_data:

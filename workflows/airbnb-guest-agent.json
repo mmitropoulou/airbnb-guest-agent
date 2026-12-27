@@ -1,0 +1,169 @@
+{
+  "name": "airbnb-guest-agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e8b2c1b0-2f3c-4878-8b10-95745a9afaea",
+      "name": "When chat message received",
+      "webhookId": "e669c8c8-aa13-4089-ac55-8fd58f513c35"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/home/node/.n8n-files/data/luxury-suites-knowledge.md",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "5b0c7f0e-6d0a-4c0e-9a55-2f1f5a6f7c11",
+      "name": "Read Knowledge File"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "a3d9e6b2-1c47-4f2b-8e0d-7b8c9d0e1f22",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').first().json.chatInput }}",
+        "options": {
+          "systemMessage": "=You are the guest assistant for Luxury Suites in Ioannina, Greece.\nReply in the guest's language (Greek or English), warmly and briefly.\nAnswer ONLY from the KNOWLEDGE below. End each answer with the section IDs you used, e.g. [TERMS-CHECKIN].\nIf the answer is not in the KNOWLEDGE, or the topic is listed in [HANDOFF], do not guess: say you will check with the host, who will reply shortly.\nNever invent prices, availability, discounts or exceptions to the rules.\n\nKNOWLEDGE:\n{{ $('Extract from File').first().json.data }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "532931e8-139d-4908-aa18-57158085a672",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('When chat message received').first().json.sessionId }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        768,
+        208
+      ],
+      "id": "616d38f1-f376-445a-8f5a-fc71f1f4666c",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        368
+      ],
+      "id": "58670ab7-4f44-4b77-b01d-0de126be5097",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "UZJfNviN8bZfiD2R",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Read Knowledge File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Knowledge File": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bc67554b-e109-4025-b0f2-4ba7a3da7426",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "dd1e35be28bd8f33d5826334cf35db6bf2b95703141288a7a2627cd53334a9fa"
+  },
+  "nodeGroups": [],
+  "id": "3OEQqNdqRpaXSYLe",
+  "tags": []
+}
